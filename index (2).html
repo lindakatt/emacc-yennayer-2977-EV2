@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EM&amp;CC Yennayer 2977 — Amazigh Word Envelopes &amp; Wishboard</title>
+  <!-- Tailwind CSS for responsive layout and utility styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@600;700&family=Caveat:wght@600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['Fraunces', 'Georgia', 'serif'],
+            hand: ['Caveat', 'cursive'],
+            arabic: ['Amiri', 'serif'],
+          },
+          colors: {
+            espresso: '#3b2316',
+            terracotta: '#b85d3b',
+            amber: '#d49a2a',
+            sage: '#4e7a63',
+            sky: '#4d7ea8',
+            pinboard: '#f6f2eb',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Warm dotted pinboard background */
+    .pinboard-desk {
+      background-color: #f6f2eb;
+      background-image:
+        radial-gradient(rgba(59, 35, 22, 0.14) 1.15px, transparent 1.15px),
+        radial-gradient(circle at 18% 12%, rgba(184, 93, 59, 0.06), transparent 45%),
+        radial-gradient(circle at 86% 82%, rgba(78, 122, 99, 0.06), transparent 45%);
+      background-size: 20px 20px, 100% 100%, 100% 100%;
+    }
+
+    /* Pastel & warm paper envelope color swatches */
+    .env-cream { --env-bg: #f7e6a8; --env-flap: #edd27a; --env-pocket: #f2dc8c; --env-ink: #3b2316; --seal-bg: #b85d3b; }
+    .env-terracotta { --env-bg: #f2cfc0; --env-flap: #e5b39d; --env-pocket: #ecc0ad; --env-ink: #3b2316; --seal-bg: #3b2316; }
+    .env-sage { --env-bg: #d4e8dc; --env-flap: #b6d6c3; --env-pocket: #c3decd; --env-ink: #233b2e; --seal-bg: #d49a2a; }
+    .env-sky { --env-bg: #dcebf5; --env-flap: #bdd7e8; --env-pocket: #cbe0ee; --env-ink: #213747; --seal-bg: #b85d3b; }
+    .env-amber { --env-bg: #f8dfb0; --env-flap: #ecc889; --env-pocket: #f3d49c; --env-ink: #3b2316; --seal-bg: #4e7a63; }
+
+    /* Non-clipping flex-ordered envelope stage */
+    .envelope-shell {
+      perspective: 1300px;
+      position: relative;
+      z-index: 1;
+      transition: z-index 0.2s ease;
+    }
+
+    .envelope-shell.is-open {
+      z-index: 10;
+    }
+
+    .envelope-stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Step 3: Bordered letter card sliding smoothly up behind front pocket lip */
+    .letter-pop {
+      position: relative;
+      z-index: 4;
+      order: 1;
+      margin: 0 12px -34px;
+      background: #fffdf9;
+      border: 1.5px solid rgba(59, 35, 22, 0.22);
+      border-radius: 18px;
+      box-shadow: 0 14px 30px -8px rgba(59, 35, 22, 0.2);
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      pointer-events: none;
+      transform: translate3d(0, 48px, 0) scale(0.97);
+      transform-origin: bottom center;
+      will-change: transform, opacity, max-height, margin-bottom;
+      transition:
+        max-height 0.62s cubic-bezier(0.22, 1, 0.36, 1) 0.24s,
+        transform 0.62s cubic-bezier(0.22, 1, 0.36, 1) 0.26s,
+        opacity 0.38s ease 0.28s,
+        margin-bottom 0.56s cubic-bezier(0.22, 1, 0.36, 1) 0.22s;
+    }
+
+    .letter-pop::before {
+      content: '';
+      position: absolute;
+      inset: 8px;
+      border: 1px dashed rgba(184, 93, 59, 0.36);
+      border-radius: 12px;
+      pointer-events: none;
+    }
+
+    .envelope-shell.is-open .letter-pop {
+      max-height: 760px;
+      opacity: 1;
+      margin-bottom: -14px;
+      pointer-events: auto;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+
+    .envelope-body {
+      position: relative;
+      z-index: 2;
+      order: 2;
+      border-radius: 18px;
+      background-color: var(--env-bg);
+      color: var(--env-ink);
+      border: 1px solid rgba(59, 35, 22, 0.16);
+      box-shadow:
+        0 12px 26px -10px rgba(59, 35, 22, 0.22),
+        0 2px 6px rgba(59, 35, 22, 0.08);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .envelope-shell:hover .envelope-body {
+      transform: translate3d(0, -3px, 0);
+      box-shadow:
+        0 18px 34px -12px rgba(59, 35, 22, 0.26),
+        0 4px 10px rgba(59, 35, 22, 0.1);
+    }
+
+    /* Step 2: Splitting triangular flap halves + patterned interior lining */
+    .envelope-flap-wrap {
+      position: relative;
+      height: 84px;
+      perspective: 1100px;
+      z-index: 3;
+      overflow: visible;
+    }
+
+    .envelope-lining {
+      position: absolute;
+      inset: 0;
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      background:
+        repeating-linear-gradient(
+          -45deg,
+          rgba(59, 35, 22, 0.055) 0px,
+          rgba(59, 35, 22, 0.055) 6px,
+          rgba(255, 253, 249, 0.62) 6px,
+          rgba(255, 253, 249, 0.62) 12px
+        ),
+        linear-gradient(180deg, rgba(255, 253, 249, 0.88), var(--env-flap));
+      z-index: 1;
+    }
+
+    .envelope-flap-half {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, var(--env-flap) 0%, var(--env-bg) 100%);
+      transform-style: preserve-3d;
+      will-change: transform, opacity;
+      filter: drop-shadow(0 3px 4px rgba(59, 35, 22, 0.14));
+      z-index: 2;
+      transition:
+        transform 0.58s cubic-bezier(0.22, 1, 0.36, 1) 0.08s,
+        opacity 0.42s ease 0.12s;
+    }
+
+    .envelope-flap-left {
+      clip-path: polygon(0 0, 50% 0, 50% 100%);
+      transform-origin: 18% 0%;
+    }
+
+    .envelope-flap-right {
+      clip-path: polygon(50% 0, 100% 0, 50% 100%);
+      transform-origin: 82% 0%;
+    }
+
+    .envelope-shell.is-open .envelope-flap-left {
+      transform: translate3d(-16%, -10%, 0) rotate(-28deg) rotateX(-158deg);
+      opacity: 0.42;
+    }
+
+    .envelope-shell.is-open .envelope-flap-right {
+      transform: translate3d(16%, -10%, 0) rotate(28deg) rotateX(-158deg);
+      opacity: 0.42;
+    }
+
+    /* Front lower pocket lip sits in front of the sliding letter card */
+    .envelope-pocket {
+      position: relative;
+      z-index: 6;
+      border-radius: 0 0 18px 18px;
+      background: var(--env-pocket);
+      border-top: 1px solid rgba(59, 35, 22, 0.12);
+      overflow: hidden;
+    }
+
+    .envelope-pocket::before,
+    .envelope-pocket::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      width: 54%;
+      height: 100%;
+      background: rgba(59, 35, 22, 0.045);
+      pointer-events: none;
+    }
+
+    .envelope-pocket::before {
+      left: 0;
+      clip-path: polygon(0 100%, 0 18%, 100% 100%);
+    }
+
+    .envelope-pocket::after {
+      right: 0;
+      clip-path: polygon(100% 100%, 100% 18%, 0 100%);
+    }
+
+    /* Step 1: Centered Tifinagh wax seal over the flap seam */
+    .wax-seal {
+      position: absolute;
+      left: 50%;
+      top: 100%;
+      transform: translate3d(-50%, -50%, 0) scale(1);
+      z-index: 20;
+      width: 56px;
+      height: 56px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.34), transparent 54%), var(--seal-bg);
+      box-shadow:
+        0 8px 18px rgba(59, 35, 22, 0.34),
+        0 2px 6px rgba(59, 35, 22, 0.18),
+        inset 0 0 0 2px rgba(255, 255, 255, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fffdf8;
+      will-change: transform, opacity;
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+    }
+
+    .envelope-shell.is-open .wax-seal {
+      transform: translate3d(-50%, -95%, 0) scale(0.55) rotate(-22deg);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .tuck-seal-btn {
+      white-space: nowrap;
+    }
+
+    .filter-pill[aria-pressed="true"],
+    .wish-filter-pill[aria-pressed="true"] {
+      background-color: #3b2316;
+      color: #fffdf9;
+      border-color: #3b2316;
+    }
+
+    .mode-tab[aria-selected="true"] {
+      background-color: #3b2316;
+      color: #fffdf9;
+      box-shadow: 0 4px 12px rgba(59, 35, 22, 0.18);
+    }
+
+    /* Sticky-note wish styling */
+    .wish-note {
+      position: relative;
+      border-radius: 18px;
+      border: 1px solid rgba(59, 35, 22, 0.16);
+      box-shadow: 0 10px 22px -12px rgba(59, 35, 22, 0.28);
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .wish-note:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 16px 28px -12px rgba(59, 35, 22, 0.32);
+    }
+
+    .wish-pin {
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 35% 30%, #ff9a76, #b85d3b 70%, #5c2715);
+      box-shadow: 0 2px 5px rgba(59, 35, 22, 0.35);
+      margin: 0 auto 10px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .letter-pop,
+      .envelope-body,
+      .envelope-flap-half,
+      .wax-seal,
+      .envelope-shell,
+      .wish-note {
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="pinboard-desk min-h-screen text-espresso antialiased selection:bg-amber/30">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-6">
+    <!-- Header with Circular EM&CC SVG Crest -->
+    <header class="rounded-3xl bg-[#fffdf9]/95 border border-espresso/15 shadow-sm p-5 sm:p-7">
+      <div class="flex flex-col md:flex-row items-center gap-6">
+        <div class="w-28 h-28 sm:w-32 sm:h-32 shrink-0 rounded-full bg-[#fffdf9] p-1 border border-espresso/15 shadow-xs">
+          <svg viewBox="0 0 400 400" class="w-full h-full" role="img" aria-label="English Media and Communication Club — Up and Beyond 2024 crest">
+            <defs>
+              <path id="emaccTopArc" d="M 46,200 A 154,154 0 1,1 354,200" />
+              <path id="emaccBottomArc" d="M 342,235 A 148,148 0 0,1 58,235" />
+            </defs>
+            <circle cx="200" cy="200" r="192" fill="#3b2316" />
+            <circle cx="200" cy="200" r="162" fill="#fffdf9" />
+            <circle cx="200" cy="200" r="156" fill="none" stroke="#3b2316" stroke-width="2.5" />
+            <text fill="#fffdf9" font-family="Inter, sans-serif" font-size="25" font-weight="800" letter-spacing="3.2">
+              <textPath href="#emaccTopArc" startOffset="50%" text-anchor="middle">ENGLISH MEDIA AND COMMUNICATION CLUB</textPath>
+            </text>
+            <text fill="#fffdf9" font-family="Inter, sans-serif" font-size="26" font-weight="900" letter-spacing="4">
+              <textPath href="#emaccBottomArc" startOffset="50%" text-anchor="middle">UP AND BEYOND</textPath>
+            </text>
+            <!-- Stars -->
+            <polygon points="200,66 208,85 229,87 213,100 218,121 200,110 182,121 187,100 171,87 192,85" fill="#3b2316" />
+            <polygon points="154,84 159,96 172,97 162,105 165,118 154,111 143,118 146,105 136,97 149,96" fill="#3b2316" />
+            <polygon points="246,84 251,96 264,97 254,105 257,118 246,111 235,118 238,105 228,97 241,96" fill="#3b2316" />
+            <!-- Olive Laurel Wreath -->
+            <g fill="#3b2316">
+              <path d="M132,282 C102,248 96,184 128,124 C118,154 122,182 138,196 C124,174 128,148 142,130 C134,162 138,188 152,204 C138,214 134,242 148,268 C138,256 134,234 140,214 C126,236 126,262 138,284 Z" />
+              <path d="M268,282 C298,248 304,184 272,124 C282,154 278,182 262,196 C276,174 272,148 258,130 C266,162 262,188 248,204 C262,214 266,242 252,268 C262,256 266,234 260,214 C274,236 274,262 262,284 Z" />
+            </g>
+            <!-- Quartered Shield -->
+            <path d="M142,144 L258,144 L258,236 C258,274 228,296 200,308 C172,296 142,274 142,236 Z" fill="#fffdf9" stroke="#3b2316" stroke-width="5" />
+            <path d="M145,147 L200,147 L200,226 L145,226 Z" fill="#3b2316" />
+            <path d="M200,226 L255,226 L255,236 C255,264 232,285 200,302 Z" fill="#3b2316" />
+            <!-- Map icon -->
+            <path d="M156,198 L167,176 L181,183 L193,174 L193,198 L181,206 L167,199 Z" fill="none" stroke="#fffdf9" stroke-width="2.6" stroke-linejoin="round" />
+            <circle cx="185" cy="172" r="6" fill="#3b2316" stroke="#fffdf9" stroke-width="2.2" />
+            <!-- Globe icon -->
+            <circle cx="228" cy="186" r="19" fill="none" stroke="#3b2316" stroke-width="2.5" />
+            <path d="M214,178 Q226,174 235,182 Q242,188 232,198" fill="none" stroke="#3b2316" stroke-width="2.2" />
+            <!-- Stamp icon -->
+            <circle cx="173" cy="256" r="22" fill="none" stroke="#3b2316" stroke-width="2" stroke-dasharray="3 2.5" />
+            <text x="173" y="258" text-anchor="middle" font-family="Inter, sans-serif" font-size="7.5" font-weight="800" fill="#3b2316">ARRIVAL</text>
+            <text x="173" y="268" text-anchor="middle" font-family="Inter, sans-serif" font-size="6.5" font-weight="700" fill="#3b2316">EMACC</text>
+            <!-- Camera icon -->
+            <rect x="208" y="244" width="36" height="24" rx="4" fill="none" stroke="#fffdf9" stroke-width="2.6" />
+            <circle cx="226" cy="256" r="7.5" fill="none" stroke="#fffdf9" stroke-width="2.4" />
+            <!-- Year 2024 -->
+            <text x="200" y="330" text-anchor="middle" font-family="Inter, sans-serif" font-size="22" font-weight="900" fill="#3b2316">2024</text>
+          </svg>
+        </div>
+
+        <div class="text-center md:text-left space-y-2 flex-1">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber/20 text-espresso text-xs font-bold tracking-wider uppercase">
+            <span>ⵣ</span>
+            <span>Yennayer 2977 • ⴰⵙⴳⴳⵯⴰⵙ ⴰⵎⴰⵣⵉⵖ 2977</span>
+          </div>
+          <h1 class="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-espresso">
+            EM&amp;CC Yennayer 2977
+          </h1>
+          <p class="text-sm sm:text-base text-espresso/75 max-w-2xl">
+            Unseal 10 mystery Amazigh word envelopes to reveal Tifinagh, pronunciation, Arabic (RTL), and English meaning—or switch to the Wishboard to pin New Year notes.
+          </p>
+        </div>
+      </div>
+
+      <!-- Top Mode Switcher -->
+      <div class="mt-6 pt-5 border-t border-espresso/10 flex flex-wrap items-center justify-between gap-3">
+        <div role="tablist" aria-label="Switch between Mystery Envelopes and Wishboard" class="inline-flex rounded-full bg-espresso/10 p-1 gap-1">
+          <button
+            id="tabEnvelopes"
+            type="button"
+            role="tab"
+            aria-selected="true"
+            aria-controls="envelopesView"
+            class="mode-tab px-5 py-2 rounded-full text-sm font-bold text-espresso transition whitespace-nowrap"
+          >
+            Mystery Envelopes
+          </button>
+          <button
+            id="tabWishboard"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            aria-controls="wishboardView"
+            class="mode-tab px-5 py-2 rounded-full text-sm font-bold text-espresso transition whitespace-nowrap"
+          >
+            Wishboard
+          </button>
+        </div>
+
+        <button id="shareBtn" type="button" class="px-4 py-2 rounded-full bg-terracotta hover:bg-espresso text-white text-sm font-semibold transition whitespace-nowrap">
+          Copy Share Link
+        </button>
+      </div>
+    </header>
+
+    <!-- VIEW 1: MYSTERY ENVELOPES -->
+    <section id="envelopesView" aria-labelledby="tabEnvelopes" class="space-y-6">
+      <!-- Envelope Controls Bar -->
+      <div class="rounded-2xl bg-[#fffdf9]/90 border border-espresso/15 px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="openedCounter" class="px-4 py-2 rounded-full bg-espresso text-white text-sm font-semibold whitespace-nowrap" aria-live="polite">
+            0 / 10 Opened
+          </span>
+          <button id="openAllBtn" type="button" class="px-4 py-2 rounded-full bg-white border border-espresso/15 hover:bg-espresso/5 text-sm font-semibold text-espresso transition whitespace-nowrap">
+            Open All
+          </button>
+          <button id="resetAllBtn" type="button" class="px-4 py-2 rounded-full bg-white border border-espresso/15 hover:bg-espresso/5 text-sm font-semibold text-espresso transition whitespace-nowrap">
+            Reset All
+          </button>
+          <button id="shuffleBtn" type="button" class="px-4 py-2 rounded-full bg-white border border-espresso/15 hover:bg-espresso/5 text-sm font-semibold text-espresso transition whitespace-nowrap">
+            Shuffle
+          </button>
+        </div>
+        <span class="text-xs text-espresso/65 font-medium">Sealed fronts hide words until opened</span>
+      </div>
+
+      <!-- Category Filters -->
+      <nav aria-label="Filter envelopes by category" class="flex flex-wrap items-center justify-center gap-2">
+        <button type="button" class="filter-pill px-4 py-1.5 rounded-full bg-white border border-espresso/15 text-xs font-bold uppercase tracking-wider transition" data-category="ALL" aria-pressed="true">All</button>
+        <button type="button" class="filter-pill px-4 py-1.5 rounded-full bg-white border border-espresso/15 text-xs font-bold uppercase tracking-wider transition" data-category="GREETINGS" aria-pressed="false">Greetings</button>
+        <button type="button" class="filter-pill px-4 py-1.5 rounded-full bg-white border border-espresso/15 text-xs font-bold uppercase tracking-wider transition" data-category="NATURE" aria-pressed="false">Nature</button>
+        <button type="button" class="filter-pill px-4 py-1.5 rounded-full bg-white border border-espresso/15 text-xs font-bold uppercase tracking-wider transition" data-category="VALUES" aria-pressed="false">Values</button>
+        <button type="button" class="filter-pill px-4 py-1.5 rounded-full bg-white border border-espresso/15 text-xs font-bold uppercase tracking-wider transition" data-category="COMMUNITY" aria-pressed="false">Community</button>
+      </nav>
+
+      <!-- Envelopes Grid -->
+      <main id="envelopesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-10 pb-14 items-start"></main>
+    </section>
+
+    <!-- VIEW 2: STICKY-NOTE WISHBOARD -->
+    <section id="wishboardView" aria-labelledby="tabWishboard" class="hidden space-y-6 pb-14">
+      <!-- Local-only storage note -->
+      <div class="rounded-2xl bg-amber/15 border border-amber/40 px-4 py-3 text-xs sm:text-sm text-espresso flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <p>
+          <strong>Browser storage note:</strong> On static hosting (such as GitHub Pages), pinned wishes stay in the visitor&rsquo;s own browser (<code class="font-mono">localStorage</code>) unless connected to an external form or webhook.
+        </p>
+        <span id="wishCountBadge" class="shrink-0 px-3 py-1 rounded-full bg-espresso text-white text-xs font-bold whitespace-nowrap">0 Wishes</span>
+      </div>
+
+      <!-- Pin a Wish Form -->
+      <form id="wishForm" class="rounded-3xl bg-[#fffdf9]/95 border border-espresso/15 shadow-sm p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="font-serif text-2xl font-bold text-espresso">Pin a Yennayer 2977 Wish</h2>
+          <span class="text-xs uppercase tracking-wider font-bold text-terracotta">Sticky-Note Board</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="wishAuthor" class="block text-xs font-bold uppercase tracking-wider text-espresso/75 mb-1">
+              Name or Alias (Optional)
+            </label>
+            <input
+              id="wishAuthor"
+              type="text"
+              maxlength="40"
+              placeholder="e.g., Club Member or Anonymous"
+              class="w-full rounded-xl bg-white border border-espresso/20 px-3.5 py-2.5 text-sm text-espresso focus:outline-none focus:ring-2 focus:ring-terracotta/40"
+            />
+          </div>
+          <div>
+            <label for="wishCategory" class="block text-xs font-bold uppercase tracking-wider text-espresso/75 mb-1">
+              Category Tag
+            </label>
+            <select
+              id="wishCategory"
+              class="w-full rounded-xl bg-white border border-espresso/20 px-3.5 py-2.5 text-sm text-espresso focus:outline-none focus:ring-2 focus:ring-terracotta/40"
+            >
+              <option value="GREETINGS">Greetings</option>
+              <option value="NATURE">Nature</option>
+              <option value="VALUES">Values</option>
+              <option value="COMMUNITY">Community</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="wishText" class="block text-xs font-bold uppercase tracking-wider text-espresso/75 mb-1">
+            Your Wish for 2977
+          </label>
+          <textarea
+            id="wishText"
+            rows="3"
+            required
+            maxlength="240"
+            placeholder="Write a greeting, hope, or message for EM&amp;CC..."
+            class="w-full rounded-xl bg-white border border-espresso/20 px-3.5 py-2.5 text-sm text-espresso focus:outline-none focus:ring-2 focus:ring-terracotta/40"
+          ></textarea>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-2" role="radiogroup" aria-label="Sticky note color swatch">
+            <span class="text-xs font-bold uppercase tracking-wider text-espresso/75 mr-1">Swatch:</span>
+            <button type="button" data-swatch="env-cream" aria-label="Cream swatch" aria-checked="true" role="radio" class="swatch-btn w-7 h-7 rounded-full bg-[#f7e6a8] border-2 border-espresso ring-2 ring-espresso/30"></button>
+            <button type="button" data-swatch="env-terracotta" aria-label="Terracotta swatch" aria-checked="false" role="radio" class="swatch-btn w-7 h-7 rounded-full bg-[#f2cfc0] border-2 border-espresso/20"></button>
+            <button type="button" data-swatch="env-sage" aria-label="Sage swatch" aria-checked="false" role="radio" class="swatch-btn w-7 h-7 rounded-full bg-[#d4e8dc] border-2 border-espresso/20"></button>
+            <button type="button" data-swatch="env-sky" aria-label="Sky swatch" aria-checked="false" role="radio" class="swatch-btn w-7 h-7 rounded-full bg-[#dcebf5] border-2 border-espresso/20"></button>
+            <button type="button" data-swatch="env-amber" aria-label="Amber swatch" aria-checked="false" role="radio" class="swatch-btn w-7 h-7 rounded-full bg-[#f8dfb0] border-2 border-espresso/20"></button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="submit" class="px-5 py-2.5 rounded-full bg-espresso hover:bg-terracotta text-white text-sm font-bold transition whitespace-nowrap">
+              Pin Wish
+            </button>
+            <button id="copyWishesBtn" type="button" class="px-4 py-2.5 rounded-full bg-white border border-espresso/20 hover:bg-espresso/5 text-espresso text-sm font-semibold transition whitespace-nowrap">
+              Copy Summary
+            </button>
+            <button id="clearWishesBtn" type="button" class="px-4 py-2.5 rounded-full bg-white border border-espresso/20 hover:bg-red-50 text-espresso text-sm font-semibold transition whitespace-nowrap">
+              Clear Mine
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <!-- Wishboard Filter & Search -->
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter wishes by category">
+          <button type="button" class="wish-filter-pill px-4 py-1.5 rounded-full bg-white border border-espresso/15 text-xs font-bold uppercase tracking-wider transition" data-wish-category="ALL" aria-pressed="true">All</button>
+          <button type="button" class="wish-filter-pill px-4 py-1.5 rounded-full bg-white border border-espresso/15 text-xs font-bold uppercase tracking-wider transition" data-wish-category="GREETINGS" aria-pressed="false">Greetings</button>
+          <button type="button" class="wish-filter-pill px-4 py-1.5 rounded-full bg-white border border-espresso/15 text-xs font-bold uppercase tracking-wider transition" data-wish-category="NATURE" aria-pressed="false">Nature</button>
+          <button type="button" class="wish-filter-pill px-4 py-1.5 rounded-full bg-white border border-espresso/15 text-xs font-bold uppercase tracking-wider transition" data-wish-category="VALUES" aria-pressed="false">Values</button>
+          <button type="button" class="wish-filter-pill px-4 py-1.5 rounded-full bg-white border border-espresso/15 text-xs font-bold uppercase tracking-wider transition" data-wish-category="COMMUNITY" aria-pressed="false">Community</button>
+        </div>
+
+        <input
+          id="wishSearch"
+          type="search"
+          placeholder="Search wishes..."
+          aria-label="Search wishes"
+          class="w-full sm:w-64 rounded-full bg-white border border-espresso/20 px-4 py-2 text-sm text-espresso focus:outline-none focus:ring-2 focus:ring-terracotta/40"
+        />
+      </div>
+
+      <!-- Wishes Grid -->
+      <div id="wishesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+  </div>
+
+  <!-- Focus View Lightbox Modal -->
+  <div
+    id="letterModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-espresso/60 p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalTitle"
+  >
+    <div class="w-full max-w-lg rounded-3xl bg-[#fffdf9] border border-espresso/20 shadow-2xl p-6 sm:p-7 space-y-4">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <span id="modalCategory" class="inline-block px-2.5 py-0.5 rounded-full bg-amber/20 text-espresso text-xs font-bold uppercase tracking-wider"></span>
+          <h2 id="modalTitle" class="font-serif text-3xl font-bold text-espresso mt-1"></h2>
+          <p id="modalTifinagh" class="font-hand text-3xl text-terracotta"></p>
+        </div>
+        <button id="closeModalBtn" type="button" class="px-3 py-1.5 rounded-full bg-espresso/10 hover:bg-espresso/20 text-espresso text-sm font-semibold whitespace-nowrap">
+          Close
+        </button>
+      </div>
+      <div dir="rtl" lang="ar" id="modalArabic" class="font-arabic text-2xl sm:text-3xl text-espresso font-bold leading-relaxed border-y border-espresso/10 py-3"></div>
+      <div class="space-y-2">
+        <p id="modalEnglish" class="text-lg font-semibold text-espresso"></p>
+        <p id="modalPronunciation" class="text-xs uppercase tracking-wider text-terracotta font-bold"></p>
+        <p id="modalContext" class="text-sm text-espresso/80 leading-relaxed"></p>
+      </div>
+      <div class="pt-2 flex items-center justify-between gap-3">
+        <button id="modalSealBtn" type="button" class="tuck-seal-btn px-4 py-2 rounded-full bg-espresso text-white text-sm font-semibold hover:bg-terracotta transition">
+          Tuck &amp; Seal
+        </button>
+        <span class="text-xs text-espresso/60 font-medium">Yennayer 2977 • EM&amp;CC</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Feedback -->
+  <div id="toast" class="fixed bottom-20 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-full bg-espresso text-white text-sm font-medium shadow-lg whitespace-nowrap"></div>
+
+  <script>
+    (function () {
+      // 10 Amazigh word envelopes for Yennayer 2977
+      const WORD_ENVELOPES = [
+        {
+          id: 'yennayer',
+          tifinagh: 'ⵉⵏⵏⴰⵢⵔ',
+          latin: 'Yennayer',
+          ipa: '/jɛnˈnajər/',
+          arabic: 'يناير — رأس السنة الأمازيغية',
+          english: 'First month of the Amazigh calendar & New Year',
+          context: 'Celebrated every January with traditional grains, couscous, and wishes for fertility and abundance.',
+          category: 'GREETINGS',
+          theme: 'env-cream',
+        },
+        {
+          id: 'azul',
+          tifinagh: 'ⴰⵣⵓⵍ',
+          latin: 'Azul',
+          ipa: '/aˈzul/',
+          arabic: 'تحية سلام وأمان',
+          english: 'Peace, hello, and goodwill',
+          context: 'The classic Amazigh greeting exchanged across gatherings, campuses, and homes.',
+          category: 'GREETINGS',
+          theme: 'env-terracotta',
+        },
+        {
+          id: 'tiwizi',
+          tifinagh: 'ⵜⵉⵡⵉⵣⵉ',
+          latin: 'Tiwizi',
+          ipa: '/tiˈwizi/',
+          arabic: 'التعاون والتآزر الجماعي',
+          english: 'Collective mutual aid & solidarity',
+          context: 'Community labor and shared responsibility—at the heart of EM&CC teamwork.',
+          category: 'COMMUNITY',
+          theme: 'env-sage',
+        },
+        {
+          id: 'tafaska',
+          tifinagh: 'ⵜⴰⴼⴰⵙⴽⴰ',
+          latin: 'Tafaska',
+          ipa: '/taˈfaska/',
+          arabic: 'الاحتفال والموسم المبارك',
+          english: 'Feast, celebration, and shared joy',
+          context: 'Marks communal tables, music, and gratitude during seasonal gatherings.',
+          category: 'COMMUNITY',
+          theme: 'env-sky',
+        },
+        {
+          id: 'tilelli',
+          tifinagh: 'ⵜⵉⵍⴻⵍⵍⵉ',
+          latin: 'Tilelli',
+          ipa: '/tiˈlɛlːi/',
+          arabic: 'الحرية والكرامة',
+          english: 'Freedom and dignity',
+          context: 'A foundational value woven into Amazigh proverbs, songs, and poetry.',
+          category: 'VALUES',
+          theme: 'env-amber',
+        },
+        {
+          id: 'amghar',
+          tifinagh: 'ⴰⵎⵖⴰⵔ',
+          latin: 'Amghar',
+          ipa: '/amˈɣar/',
+          arabic: 'الحكيم والشيخ الموقّر',
+          english: 'Elder, mediator, and wise steward',
+          context: 'Represents counsel, fairness, and listening across generations.',
+          category: 'VALUES',
+          theme: 'env-cream',
+        },
+        {
+          id: 'tagrawla',
+          tifinagh: 'ⵜⴰⴳⵔⴰⵡⵍⴰ',
+          latin: 'Tagrawla',
+          ipa: '/taˈgrawla/',
+          arabic: 'النهضة والتحوّل',
+          english: 'Awakening and renewal',
+          context: 'Speaks to bold voices, creative shifts, and stepping forward together.',
+          category: 'COMMUNITY',
+          theme: 'env-terracotta',
+        },
+        {
+          id: 'tafsut',
+          tifinagh: 'ⵜⴰⴼⵙⵓⵜ',
+          latin: 'Tafsut',
+          ipa: '/tafˈsut/',
+          arabic: 'الربيع والتفتح',
+          english: 'Springtime and blooming',
+          context: 'Carries the promise of blossoms, warmth, and fresh beginnings.',
+          category: 'NATURE',
+          theme: 'env-sage',
+        },
+        {
+          id: 'imensi',
+          tifinagh: 'ⵉⵎⵏⵙⵉ',
+          latin: 'Imensi',
+          ipa: '/iˈmɛnsi/',
+          arabic: 'عشاء يينّاير التقليدي',
+          english: 'The Yennayer evening feast',
+          context: 'Seven-grain dishes and hidden pits symbolizing luck for the coming year.',
+          category: 'NATURE',
+          theme: 'env-sky',
+        },
+        {
+          id: 'asirem',
+          tifinagh: 'ⴰⵙⵉⵔⵎ',
+          latin: 'Asirem',
+          ipa: '/aˈsirɛm/',
+          arabic: 'الأمل والرجاء',
+          english: 'Hope and aspiration',
+          context: 'An enduring wish for bright horizons, creativity, and peace.',
+          category: 'VALUES',
+          theme: 'env-amber',
+        },
+      ];
+
+      const DEFAULT_WISHES = [
+        {
+          id: 'seed-1',
+          author: 'EM&CC Editorial',
+          category: 'GREETINGS',
+          swatch: 'env-cream',
+          text: 'Assegas ameggaz 2977! May our voices, stories, and friendships grow stronger this year.',
+        },
+        {
+          id: 'seed-2',
+          author: 'Anonymous',
+          category: 'COMMUNITY',
+          swatch: 'env-sage',
+          text: 'More tiwizi moments, late-night workshops, and creative projects together.',
+        },
+        {
+          id: 'seed-3',
+          author: 'Anonymous',
+          category: 'VALUES',
+          swatch: 'env-terracotta',
+          text: 'Wishing everyone peace, dignity, and bold ideas in every room they enter.',
+        },
+      ];
+
+      const WISH_STORAGE_KEY = 'emacc_yennayer_2977_wishes_v1';
+      const SWATCH_COLORS = {
+        'env-cream': '#f7e6a8',
+        'env-terracotta': '#f2cfc0',
+        'env-sage': '#d4e8dc',
+        'env-sky': '#dcebf5',
+        'env-amber': '#f8dfb0',
+      };
+
+      const VALID_CATEGORIES = ['ALL', 'GREETINGS', 'NATURE', 'VALUES', 'COMMUNITY'];
+      let activeTab = 'envelopes';
+      let activeCategory = 'ALL';
+      let openedIds = new Set();
+      let orderIds = WORD_ENVELOPES.map((item) => item.id);
+      let modalWordId = null;
+
+      let wishes = [...DEFAULT_WISHES];
+      let activeWishCategory = 'ALL';
+      let wishSearchQuery = '';
+      let selectedSwatch = 'env-cream';
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(message) {
+        const toast = document.getElementById('toast');
+        if (!toast) return;
+        toast.textContent = message;
+        toast.classList.remove('hidden');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => toast.classList.add('hidden'), 2400);
+      }
+
+      function encodeHashState() {
+        const payload = {
+          t: activeTab,
+          o: Array.from(openedIds),
+          c: activeCategory,
+          q: orderIds,
+        };
+        const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+        return `#envelopes=${encodeURIComponent(encoded)}`;
+      }
+
+      function syncHashState() {
+        try {
+          window.history.replaceState(null, '', encodeHashState());
+        } catch (_err) {
+          // Ignore restricted history contexts
+        }
+      }
+
+      function loadHashState() {
+        try {
+          const hash = window.location.hash || '';
+          if (!hash.startsWith('#envelopes=')) return;
+          const raw = decodeURIComponent(hash.slice(11));
+          const json = decodeURIComponent(escape(atob(raw)));
+          const parsed = JSON.parse(json);
+          const validIds = new Set(WORD_ENVELOPES.map((item) => item.id));
+
+          if (parsed.t === 'wishboard' || parsed.t === 'envelopes') {
+            activeTab = parsed.t;
+          }
+          if (Array.isArray(parsed.o)) {
+            openedIds = new Set(parsed.o.filter((id) => validIds.has(id)));
+          }
+          if (VALID_CATEGORIES.includes(parsed.c)) {
+            activeCategory = parsed.c;
+          }
+          if (Array.isArray(parsed.q)) {
+            const filtered = parsed.q.filter((id) => validIds.has(id));
+            const missing = WORD_ENVELOPES.map((item) => item.id).filter((id) => !filtered.includes(id));
+            orderIds = [...filtered, ...missing];
+          }
+        } catch (_err) {
+          // Safe fallback to defaults
+        }
+      }
+
+      function loadWishes() {
+        try {
+          const raw = window.localStorage.getItem(WISH_STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            wishes = parsed.filter((w) => w && typeof w.text === 'string' && w.text.trim().length > 0);
+          }
+        } catch (_err) {
+          wishes = [...DEFAULT_WISHES];
+        }
+      }
+
+      function saveWishes() {
+        try {
+          window.localStorage.setItem(WISH_STORAGE_KEY, JSON.stringify(wishes));
+        } catch (_err) {
+          // Ignore storage quota errors
+        }
+      }
+
+      function switchTab(tab) {
+        activeTab = tab === 'wishboard' ? 'wishboard' : 'envelopes';
+        const envTab = document.getElementById('tabEnvelopes');
+        const wishTab = document.getElementById('tabWishboard');
+        const envView = document.getElementById('envelopesView');
+        const wishView = document.getElementById('wishboardView');
+
+        const isWish = activeTab === 'wishboard';
+        envTab?.setAttribute('aria-selected', isWish ? 'false' : 'true');
+        wishTab?.setAttribute('aria-selected', isWish ? 'true' : 'false');
+        envView?.classList.toggle('hidden', isWish);
+        wishView?.classList.toggle('hidden', !isWish);
+        syncHashState();
+      }
+
+      function updateCounter() {
+        const counter = document.getElementById('openedCounter');
+        if (counter) {
+          counter.textContent = `${openedIds.size} / ${WORD_ENVELOPES.length} Opened`;
+        }
+      }
+
+      function renderFilters() {
+        document.querySelectorAll('.filter-pill').forEach((btn) => {
+          const cat = btn.getAttribute('data-category');
+          btn.setAttribute('aria-pressed', cat === activeCategory ? 'true' : 'false');
+        });
+      }
+
+      function toggleEnvelope(id) {
+        if (!id) return;
+        if (openedIds.has(id)) {
+          openedIds.delete(id);
+          showToast('Envelope tucked & sealed');
+        } else {
+          openedIds.add(id);
+          showToast('Wax seal broken • Letter popped out!');
+        }
+        updateCounter();
+        syncHashState();
+        renderEnvelopes();
+      }
+
+      function renderEnvelopes() {
+        const grid = document.getElementById('envelopesGrid');
+        if (!grid) return;
+
+        const mapById = new Map(WORD_ENVELOPES.map((item) => [item.id, item]));
+        const ordered = orderIds.map((id) => mapById.get(id)).filter(Boolean);
+        const visible = ordered.filter((item) => activeCategory === 'ALL' || item.category === activeCategory);
+
+        grid.innerHTML = visible
+          .map((item, idx) => {
+            const isOpen = openedIds.has(item.id);
+            const envelopeNumber = orderIds.indexOf(item.id) + 1 || idx + 1;
+            return `
+              <div class="envelope-shell ${escapeHtml(item.theme)} ${isOpen ? 'is-open' : ''}" data-id="${escapeHtml(item.id)}">
+                <div class="envelope-stage">
+                  <!-- Pop-up Letter Card in flex order 1 (slides up behind front pocket lip) -->
+                  <div
+                    class="letter-pop relative p-4 sm:p-5 cursor-pointer"
+                    data-modal-id="${escapeHtml(item.id)}"
+                    role="button"
+                    tabindex="${isOpen ? '0' : '-1'}"
+                    aria-hidden="${isOpen ? 'false' : 'true'}"
+                    aria-label="${isOpen ? `Focus view for ${escapeHtml(item.latin)}` : `Mystery Envelope #${envelopeNumber}`}"
+                  >
+                    <span class="pointer-events-none select-none absolute top-2.5 left-3 text-terracotta/60 text-xs" aria-hidden="true">✦</span>
+                    <span class="pointer-events-none select-none absolute top-2.5 right-3 text-terracotta/60 text-xs" aria-hidden="true">ⵣ</span>
+                    <span class="pointer-events-none select-none absolute bottom-2.5 left-3 text-terracotta/60 text-xs" aria-hidden="true">❀</span>
+                    <span class="pointer-events-none select-none absolute bottom-2.5 right-3 text-terracotta/60 text-xs" aria-hidden="true">✦</span>
+
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                      <div class="flex items-baseline gap-2">
+                        <span class="font-serif text-lg font-bold text-espresso">${escapeHtml(item.latin)}</span>
+                        <span class="font-hand text-xl text-terracotta">${escapeHtml(item.tifinagh)}</span>
+                      </div>
+                      <button
+                        type="button"
+                        class="focus-modal-btn shrink-0 whitespace-nowrap px-2.5 py-1 rounded-full bg-amber/20 hover:bg-amber/35 text-espresso text-[11px] font-bold uppercase tracking-wider transition"
+                        data-modal-id="${escapeHtml(item.id)}"
+                      >
+                        Focus View
+                      </button>
+                    </div>
+                    <p class="text-xs font-bold tracking-wide text-terracotta mb-1.5">
+                      Pronunciation: ${escapeHtml(item.ipa)}
+                    </p>
+                    <div dir="rtl" lang="ar" class="font-arabic text-xl sm:text-2xl text-espresso font-bold leading-relaxed border-y border-espresso/10 py-2">
+                      ${escapeHtml(item.arabic)}
+                    </div>
+                    <p class="text-base font-semibold text-espresso mt-2">
+                      ${escapeHtml(item.english)}
+                    </p>
+                    <p class="text-xs sm:text-sm text-espresso/75 leading-relaxed mt-1">
+                      ${escapeHtml(item.context)}
+                    </p>
+                  </div>
+
+                  <!-- True Paper Envelope Body -->
+                  <article class="envelope-body">
+                    <div class="envelope-flap-wrap">
+                      <div class="envelope-lining" aria-hidden="true"></div>
+                      <div class="envelope-flap-half envelope-flap-left" aria-hidden="true"></div>
+                      <div class="envelope-flap-half envelope-flap-right" aria-hidden="true"></div>
+                      <button
+                        type="button"
+                        class="wax-seal focus:outline-none focus:ring-2 focus:ring-white"
+                        aria-expanded="${isOpen ? 'true' : 'false'}"
+                        aria-label="${isOpen ? 'Tuck and seal' : 'Open'} envelope #${envelopeNumber}"
+                        title="${isOpen ? 'Click to tuck & seal' : 'Click to break seal & open'}"
+                      >
+                        <span class="font-hand text-2xl leading-none">ⵣ</span>
+                      </button>
+                    </div>
+
+                    <div class="envelope-pocket px-5 sm:px-6 pt-7 pb-5">
+                      <button
+                        type="button"
+                        class="envelope-toggle w-full text-left focus:outline-none"
+                        aria-expanded="${isOpen ? 'true' : 'false'}"
+                        aria-label="${isOpen ? `Tuck and seal Envelope #${envelopeNumber}` : `Open Mystery Envelope #${envelopeNumber}`}"
+                      >
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                          <span class="px-2.5 py-0.5 rounded-full bg-espresso/10 text-[11px] font-bold uppercase tracking-wider">
+                            ${escapeHtml(item.category)}
+                          </span>
+                          <span class="text-xs font-semibold text-espresso/75">
+                            ${isOpen ? 'Opened • Letter Popped' : 'Sealed Mystery'}
+                          </span>
+                        </div>
+                        <div class="flex items-baseline justify-between gap-3 py-1">
+                          <span class="font-serif text-2xl sm:text-3xl font-bold tracking-tight">
+                            Envelope #${envelopeNumber}
+                          </span>
+                          <span class="text-xs font-bold uppercase tracking-widest text-espresso/65">
+                            Mystery Word
+                          </span>
+                        </div>
+                      </button>
+
+                      <div class="mt-4 pt-3 border-t border-espresso/10 flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs text-espresso/65 font-medium whitespace-nowrap">Yennayer 2977 • EM&amp;CC</span>
+                        <div class="flex items-center gap-2 shrink-0">
+                          <button
+                            type="button"
+                            class="focus-modal-btn whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-semibold bg-white/85 hover:bg-white text-espresso border border-espresso/15 transition"
+                            data-modal-id="${escapeHtml(item.id)}"
+                          >
+                            Focus View
+                          </button>
+                          <button
+                            type="button"
+                            class="tuck-seal-btn collect-btn px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider border transition ${
+                              isOpen
+                                ? 'bg-espresso text-white border-espresso'
+                                : 'bg-white/90 text-espresso border-espresso/20 hover:bg-white'
+                            }"
+                            data-collect-id="${escapeHtml(item.id)}"
+                          >
+                            ${isOpen ? 'Tuck &amp; Seal' : 'OPEN LETTER'}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </article>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+
+        grid.querySelectorAll('.envelope-toggle, .wax-seal').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const shell = btn.closest('.envelope-shell');
+            toggleEnvelope(shell && shell.getAttribute('data-id'));
+          });
+        });
+
+        grid.querySelectorAll('.collect-btn').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            toggleEnvelope(btn.getAttribute('data-collect-id'));
+          });
+        });
+
+        grid.querySelectorAll('.focus-modal-btn').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openModal(btn.getAttribute('data-modal-id'));
+          });
+        });
+
+        grid.querySelectorAll('.letter-pop').forEach((card) => {
+          card.addEventListener('click', (e) => {
+            if (e.target.closest('.focus-modal-btn')) return;
+            const id = card.getAttribute('data-modal-id');
+            if (id && openedIds.has(id)) openModal(id);
+          });
+          card.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              const id = card.getAttribute('data-modal-id');
+              if (id && openedIds.has(id)) openModal(id);
+            }
+          });
+        });
+      }
+
+      function renderWishes() {
+        const grid = document.getElementById('wishesGrid');
+        const badge = document.getElementById('wishCountBadge');
+        if (!grid) return;
+
+        const q = wishSearchQuery.trim().toLowerCase();
+        const filtered = wishes.filter((w) => {
+          const catMatch = activeWishCategory === 'ALL' || w.category === activeWishCategory;
+          const textMatch =
+            !q ||
+            w.text.toLowerCase().includes(q) ||
+            (w.author && w.author.toLowerCase().includes(q)) ||
+            w.category.toLowerCase().includes(q);
+          return catMatch && textMatch;
+        });
+
+        if (badge) {
+          badge.textContent = `${wishes.length} ${wishes.length === 1 ? 'Wish' : 'Wishes'}`;
+        }
+
+        if (filtered.length === 0) {
+          grid.innerHTML =
+            '<div class="col-span-full rounded-2xl bg-[#fffdf9]/90 border border-espresso/15 p-8 text-center text-sm text-espresso/70">No wishes match this filter yet. Pin one above!</div>';
+          return;
+        }
+
+        grid.innerHTML = filtered
+          .map((w) => {
+            const bg = SWATCH_COLORS[w.swatch] || SWATCH_COLORS['env-cream'];
+            return `
+              <article class="wish-note p-5 flex flex-col justify-between gap-4" style="background-color: ${bg};">
+                <div>
+                  <div class="wish-pin" aria-hidden="true"></div>
+                  <div class="flex items-center justify-between gap-2 mb-2.5">
+                    <span class="px-2.5 py-0.5 rounded-full bg-espresso/10 text-[11px] font-bold uppercase tracking-wider text-espresso">
+                      ${escapeHtml(w.category)}
+                    </span>
+                    <button
+                      type="button"
+                      data-delete-wish="${escapeHtml(w.id)}"
+                      class="text-xs font-semibold text-espresso/60 hover:text-espresso transition"
+                      aria-label="Remove wish"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                  <p class="font-hand text-2xl leading-snug text-espresso">
+                    &ldquo;${escapeHtml(w.text)}&rdquo;
+                  </p>
+                </div>
+                <div class="pt-3 border-t border-espresso/10 flex items-center justify-between text-xs text-espresso/75 font-medium">
+                  <span>${escapeHtml(w.author || 'Anonymous')}</span>
+                  <span>Yennayer 2977</span>
+                </div>
+              </article>
+            `;
+          })
+          .join('');
+
+        grid.querySelectorAll('[data-delete-wish]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-delete-wish');
+            wishes = wishes.filter((w) => w.id !== id);
+            saveWishes();
+            renderWishes();
+            showToast('Wish removed');
+          });
+        });
+      }
+
+      function openModal(id) {
+        const item = WORD_ENVELOPES.find((w) => w.id === id);
+        const modal = document.getElementById('letterModal');
+        if (!item || !modal) return;
+        modalWordId = id;
+        openedIds.add(id);
+        updateCounter();
+        syncHashState();
+        renderEnvelopes();
+
+        document.getElementById('modalCategory').textContent = item.category;
+        document.getElementById('modalTitle').textContent = item.latin;
+        document.getElementById('modalTifinagh').textContent = item.tifinagh;
+        document.getElementById('modalArabic').textContent = item.arabic;
+        document.getElementById('modalEnglish').textContent = item.english;
+        document.getElementById('modalPronunciation').textContent = `Pronunciation: ${item.ipa}`;
+        document.getElementById('modalContext').textContent = item.context;
+
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeModal() {
+        const modal = document.getElementById('letterModal');
+        if (!modal) return;
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        modalWordId = null;
+      }
+
+      function copyTextFallback(text, successMsg) {
+        try {
+          const area = document.createElement('textarea');
+          area.value = text;
+          document.body.appendChild(area);
+          area.select();
+          document.execCommand('copy');
+          document.body.removeChild(area);
+          showToast(successMsg);
+        } catch (_err) {
+          showToast('Could not copy');
+        }
+      }
+
+      function bindControls() {
+        document.getElementById('tabEnvelopes')?.addEventListener('click', () => switchTab('envelopes'));
+        document.getElementById('tabWishboard')?.addEventListener('click', () => switchTab('wishboard'));
+
+        document.querySelectorAll('.filter-pill').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            activeCategory = btn.getAttribute('data-category') || 'ALL';
+            renderFilters();
+            syncHashState();
+            renderEnvelopes();
+          });
+        });
+
+        document.getElementById('openAllBtn')?.addEventListener('click', () => {
+          WORD_ENVELOPES.forEach((item) => openedIds.add(item.id));
+          updateCounter();
+          syncHashState();
+          renderEnvelopes();
+          showToast('All 10 envelopes opened');
+        });
+
+        document.getElementById('resetAllBtn')?.addEventListener('click', () => {
+          openedIds.clear();
+          updateCounter();
+          syncHashState();
+          renderEnvelopes();
+          showToast('All envelopes tucked & sealed');
+        });
+
+        document.getElementById('shuffleBtn')?.addEventListener('click', () => {
+          orderIds = [...orderIds].sort(() => Math.random() - 0.5);
+          syncHashState();
+          renderEnvelopes();
+          showToast('Envelopes shuffled');
+        });
+
+        // Wishboard controls
+        document.querySelectorAll('.swatch-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            selectedSwatch = btn.getAttribute('data-swatch') || 'env-cream';
+            document.querySelectorAll('.swatch-btn').forEach((b) => {
+              const active = b === btn;
+              b.setAttribute('aria-checked', active ? 'true' : 'false');
+              b.classList.toggle('ring-2', active);
+              b.classList.toggle('ring-espresso/30', active);
+              b.classList.toggle('border-espresso', active);
+            });
+          });
+        });
+
+        document.getElementById('wishForm')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const authorInput = document.getElementById('wishAuthor');
+          const catInput = document.getElementById('wishCategory');
+          const textInput = document.getElementById('wishText');
+          const text = (textInput?.value || '').trim();
+          if (!text) return;
+
+          wishes.unshift({
+            id: `wish-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+            author: (authorInput?.value || '').trim() || 'Anonymous',
+            category: catInput?.value || 'GREETINGS',
+            swatch: selectedSwatch,
+            text,
+          });
+          saveWishes();
+          renderWishes();
+          if (textInput) textInput.value = '';
+          showToast('Wish pinned to your board');
+        });
+
+        document.querySelectorAll('.wish-filter-pill').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            activeWishCategory = btn.getAttribute('data-wish-category') || 'ALL';
+            document.querySelectorAll('.wish-filter-pill').forEach((b) => {
+              b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+            });
+            renderWishes();
+          });
+        });
+
+        document.getElementById('wishSearch')?.addEventListener('input', (e) => {
+          wishSearchQuery = e.target.value || '';
+          renderWishes();
+        });
+
+        document.getElementById('copyWishesBtn')?.addEventListener('click', () => {
+          const lines = wishes.map(
+            (w, i) => `${i + 1}. [${w.category}] "${w.text}" — ${w.author || 'Anonymous'}`
+          );
+          copyTextFallback(
+            lines.length ? `EM&CC Yennayer 2977 Wishes:\n${lines.join('\n')}` : 'No wishes pinned yet.',
+            'Wishboard summary copied'
+          );
+        });
+
+        document.getElementById('clearWishesBtn')?.addEventListener('click', () => {
+          wishes = [];
+          saveWishes();
+          renderWishes();
+          showToast('Cleared browser wishes');
+        });
+
+        document.getElementById('closeModalBtn')?.addEventListener('click', closeModal);
+        document.getElementById('letterModal')?.addEventListener('click', (e) => {
+          if (e.target.id === 'letterModal') closeModal();
+        });
+        document.getElementById('modalSealBtn')?.addEventListener('click', () => {
+          if (modalWordId) {
+            openedIds.delete(modalWordId);
+            updateCounter();
+            syncHashState();
+            renderEnvelopes();
+            showToast('Envelope tucked & sealed');
+          }
+          closeModal();
+        });
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') closeModal();
+        });
+
+        document.getElementById('shareBtn')?.addEventListener('click', () => {
+          const shareUrl = `${window.location.origin}${window.location.pathname}${encodeHashState()}`;
+          copyTextFallback(shareUrl, 'Share link copied');
+        });
+      }
+
+      function init() {
+        try {
+          loadHashState();
+          loadWishes();
+        } catch (_err) {
+          openedIds = new Set();
+          activeCategory = 'ALL';
+          orderIds = WORD_ENVELOPES.map((item) => item.id);
+          wishes = [...DEFAULT_WISHES];
+        }
+        try {
+          bindControls();
+          switchTab(activeTab);
+          renderFilters();
+          updateCounter();
+          renderEnvelopes();
+          renderWishes();
+        } catch (_err) {
+          const grid = document.getElementById('envelopesGrid');
+          if (grid) {
+            grid.innerHTML = WORD_ENVELOPES.map(
+              (w) => `<div class="p-5 rounded-2xl bg-white border border-espresso/15"><strong>${escapeHtml(w.latin)}</strong> (${escapeHtml(w.tifinagh)}) — ${escapeHtml(w.english)}</div>`
+            ).join('');
+          }
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
